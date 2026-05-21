@@ -1,0 +1,3308 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SHIVA — The Cosmic Journey</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;900&family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300;1,600&family=Rajdhani:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      :root {
+        --cosmic-black: #020408;
+        --deep-space: #050d1a;
+        --moonlight-blue: #4a9ebe;
+        --celestial-cyan: #00d4ff;
+        --star-white: #e8f4f8;
+        --chaos-red: #cc2200;
+        --lava-orange: #ff4400;
+        --sacred-gold: #c8a96e;
+        --kailash-ice: #b8d4e8;
+      }
+      html {
+        scroll-behavior: auto;
+      }
+      body {
+        background: #000;
+        color: var(--star-white);
+        font-family: "Rajdhani", sans-serif;
+        overflow-x: hidden;
+        cursor: none;
+      }
+      /* CUSTOM CURSOR */
+      #cursor {
+        position: fixed;
+        width: 20px;
+        height: 20px;
+        pointer-events: none;
+        z-index: 9999;
+        transform: translate(-50%, -50%);
+        transition: transform 0.1s;
+      }
+      #cursor svg {
+        filter: drop-shadow(0 0 6px var(--celestial-cyan));
+      }
+      #cursor-trail {
+        position: fixed;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--celestial-cyan);
+        pointer-events: none;
+        z-index: 9998;
+        transform: translate(-50%, -50%);
+        opacity: 0.5;
+        transition:
+          left 0.15s ease,
+          top 0.15s ease;
+        box-shadow: 0 0 10px var(--celestial-cyan);
+      }
+
+      /* SCROLLBAR */
+      ::-webkit-scrollbar {
+        width: 3px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #000;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--celestial-cyan);
+        border-radius: 2px;
+      }
+
+      /* NAV RAIL */
+      #nav-rail {
+        position: fixed;
+        left: 24px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+      }
+      .rail-line {
+        width: 1px;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.15);
+      }
+      .rail-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        margin: 4px 0;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+      }
+      .rail-dot.active {
+        background: var(--celestial-cyan);
+        box-shadow: 0 0 10px var(--celestial-cyan);
+        transform: scale(1.5);
+      }
+      .rail-dot:hover .dot-label {
+        opacity: 1;
+      }
+      .dot-label {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: "Space Mono", monospace;
+        font-size: 9px;
+        letter-spacing: 0.2em;
+        color: var(--celestial-cyan);
+        opacity: 0;
+        transition: opacity 0.3s;
+        white-space: nowrap;
+      }
+      #scene-num {
+        position: fixed;
+        left: 20px;
+        top: 20px;
+        font-family: "Space Mono", monospace;
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.35);
+        z-index: 100;
+        letter-spacing: 0.2em;
+      }
+      #logo {
+        position: fixed;
+        right: 20px;
+        top: 20px;
+        z-index: 100;
+        font-family: "Cinzel", serif;
+        font-size: 13px;
+        letter-spacing: 0.4em;
+        color: rgba(255, 255, 255, 0.7);
+        text-transform: uppercase;
+      }
+      #scroll-progress {
+        position: fixed;
+        right: 6px;
+        top: 0;
+        width: 2px;
+        height: 100vh;
+        z-index: 100;
+        background: rgba(255, 255, 255, 0.05);
+      }
+      #scroll-fill {
+        width: 100%;
+        height: 0%;
+        background: var(--celestial-cyan);
+        transition: height 0.1s;
+      }
+
+      /* CANVAS LAYER */
+      #star-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      /* SECTIONS */
+      .scene {
+        position: relative;
+        min-height: 100vh;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+      }
+
+      /* ===== SCENE 01 — VOID ===== */
+      #scene-void {
+        min-height: 150vh;
+        background: radial-gradient(
+          ellipse 60% 50% at 50% 50%,
+          #050d1a 0%,
+          #000 100%
+        );
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+      }
+      .shiva-silhouette {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        pointer-events: none;
+      }
+      .shiva-svg-wrap {
+        width: min(600px, 80vw);
+        height: min(700px, 85vh);
+        position: relative;
+        animation: shivaBreath 4s ease-in-out infinite;
+      }
+      @keyframes shivaBreath {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.02);
+        }
+      }
+      .shiva-aura {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 120%;
+        height: 120%;
+        border-radius: 50%;
+        background: radial-gradient(
+          ellipse,
+          rgba(0, 212, 255, 0.12) 0%,
+          transparent 70%
+        );
+        animation: auraPulse 5s ease-in-out infinite;
+      }
+      @keyframes auraPulse {
+        0%,
+        100% {
+          opacity: 0.5;
+          transform: translate(-50%, -50%) scale(1);
+        }
+        50% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1.08);
+        }
+      }
+      .crescent-moon {
+        position: absolute;
+        top: 8%;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 28px;
+        filter: drop-shadow(0 0 15px #00d4ff) drop-shadow(0 0 30px #4a9ebe);
+        animation: moonGlow 3s ease-in-out infinite;
+        color: #b8d4e8;
+      }
+      @keyframes moonGlow {
+        0%,
+        100% {
+          opacity: 0.7;
+        }
+        50% {
+          opacity: 1;
+          filter: drop-shadow(0 0 25px #00d4ff) drop-shadow(0 0 50px #4a9ebe);
+        }
+      }
+
+      .scene-01-text {
+        position: relative;
+        z-index: 10;
+        text-align: center;
+        padding: 20px;
+        animation: fadeInUp 2s ease forwards;
+        opacity: 0;
+        animation-delay: 0.5s;
+      }
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .scene-01-text .pre-line {
+        font-family: "Rajdhani", sans-serif;
+        font-size: clamp(10px, 1.2vw, 14px);
+        letter-spacing: 0.5em;
+        color: var(--celestial-cyan);
+        margin-bottom: 12px;
+        opacity: 0;
+        animation: fadeInUp 1s ease forwards;
+        animation-delay: 0.8s;
+      }
+      .scene-01-text h1 {
+        font-family: "Cinzel Decorative", serif;
+        font-size: clamp(32px, 7vw, 90px);
+        line-height: 1.1;
+        color: var(--star-white);
+        text-shadow:
+          0 0 60px rgba(0, 212, 255, 0.3),
+          0 0 120px rgba(74, 158, 190, 0.15);
+        opacity: 0;
+        animation: fadeInUp 1.5s ease forwards;
+        animation-delay: 1.2s;
+      }
+      .scene-01-text h1 span {
+        color: var(--celestial-cyan);
+      }
+      .scroll-hint {
+        position: absolute;
+        bottom: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: "Rajdhani", sans-serif;
+        font-size: 10px;
+        letter-spacing: 0.5em;
+        color: rgba(255, 255, 255, 0.3);
+        text-align: center;
+        z-index: 10;
+        animation: breathe 2s ease-in-out infinite;
+      }
+      @keyframes breathe {
+        0%,
+        100% {
+          opacity: 0.3;
+        }
+        50% {
+          opacity: 0.7;
+        }
+      }
+      .scroll-hint::after {
+        content: "";
+        display: block;
+        width: 1px;
+        height: 30px;
+        background: var(--celestial-cyan);
+        margin: 10px auto 0;
+        animation: scrollLine 2s ease-in-out infinite;
+      }
+      @keyframes scrollLine {
+        0% {
+          transform: scaleY(0);
+          transform-origin: top;
+        }
+        50% {
+          transform: scaleY(1);
+          transform-origin: top;
+        }
+        51% {
+          transform-origin: bottom;
+        }
+        100% {
+          transform: scaleY(0);
+          transform-origin: bottom;
+        }
+      }
+
+      /* cosmic rings */
+      .cosmic-rings {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 600px;
+        height: 600px;
+        pointer-events: none;
+      }
+      .ring {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        border: 1px solid rgba(0, 212, 255, 0.08);
+        animation: ringExpand 6s ease-in-out infinite;
+      }
+      .ring:nth-child(1) {
+        width: 200px;
+        height: 200px;
+        animation-delay: 0s;
+      }
+      .ring:nth-child(2) {
+        width: 350px;
+        height: 350px;
+        animation-delay: 1.5s;
+        border-color: rgba(0, 212, 255, 0.05);
+      }
+      .ring:nth-child(3) {
+        width: 500px;
+        height: 500px;
+        animation-delay: 3s;
+        border-color: rgba(0, 212, 255, 0.03);
+      }
+      @keyframes ringExpand {
+        0%,
+        100% {
+          opacity: 0.5;
+          transform: translate(-50%, -50%) scale(1);
+        }
+        50% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1.05);
+        }
+      }
+
+      /* ===== SCENE 02 — CREATION ===== */
+      #scene-creation {
+        min-height: 100vh;
+        background: radial-gradient(
+          ellipse 80% 60% at 50% 30%,
+          #0a1628 0%,
+          #000 100%
+        );
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        padding-left: 8vw;
+      }
+      .galaxy-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background:
+          radial-gradient(
+            ellipse 60% 40% at 70% 50%,
+            rgba(10, 25, 60, 0.8) 0%,
+            transparent 70%
+          ),
+          radial-gradient(
+            ellipse 30% 30% at 70% 50%,
+            rgba(0, 100, 180, 0.15) 0%,
+            transparent 50%
+          );
+        pointer-events: none;
+      }
+      .galaxy-spiral {
+        position: absolute;
+        right: -5%;
+        top: 5%;
+        width: 65%;
+        height: 90%;
+        background: radial-gradient(
+          ellipse 30% 30% at 55% 45%,
+          rgba(200, 169, 110, 0.6) 0%,
+          rgba(100, 150, 220, 0.4) 30%,
+          rgba(30, 60, 120, 0.2) 60%,
+          transparent 80%
+        );
+        border-radius: 50%;
+        animation: galaxyRotate 30s linear infinite;
+        filter: blur(1px);
+      }
+      @keyframes galaxyRotate {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .galaxy-arms {
+        position: absolute;
+        right: -5%;
+        top: 5%;
+        width: 65%;
+        height: 90%;
+        background: conic-gradient(
+          from 0deg at 55% 45%,
+          transparent 0deg,
+          rgba(0, 150, 255, 0.1) 20deg,
+          transparent 40deg,
+          transparent 90deg,
+          rgba(200, 169, 110, 0.08) 110deg,
+          transparent 130deg,
+          transparent 180deg,
+          rgba(0, 150, 255, 0.1) 200deg,
+          transparent 220deg,
+          transparent 270deg,
+          rgba(200, 169, 110, 0.06) 290deg,
+          transparent 310deg
+        );
+        border-radius: 50%;
+        animation: galaxyRotate 40s linear infinite;
+      }
+      .planet {
+        position: absolute;
+        border-radius: 50%;
+        box-shadow:
+          inset -4px -4px 15px rgba(0, 0, 0, 0.8),
+          0 0 20px rgba(74, 158, 190, 0.2);
+      }
+      .p1 {
+        width: 80px;
+        height: 80px;
+        background: radial-gradient(circle at 35% 35%, #2a4a7a, #0a1428);
+        right: 5%;
+        top: 15%;
+        animation: planetFloat 8s ease-in-out infinite;
+      }
+      .p2 {
+        width: 140px;
+        height: 140px;
+        background: radial-gradient(circle at 35% 35%, #3a2a1a, #0a0808);
+        right: 52%;
+        top: 60%;
+        animation: planetFloat 12s ease-in-out infinite 2s;
+        box-shadow:
+          inset -6px -6px 20px rgba(0, 0, 0, 0.8),
+          -20px 0 40px rgba(200, 169, 110, 0.1);
+      }
+      .p3 {
+        width: 50px;
+        height: 50px;
+        background: radial-gradient(circle at 35% 35%, #1a3a1a, #050d05);
+        right: 18%;
+        top: 70%;
+        animation: planetFloat 10s ease-in-out infinite 4s;
+      }
+      .p4 {
+        width: 100px;
+        height: 100px;
+        background: radial-gradient(circle at 35% 35%, #2a1a3a, #080510);
+        right: 38%;
+        top: 5%;
+        animation: planetFloat 14s ease-in-out infinite 1s;
+      }
+      /* Saturn ring */
+      .p2::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 200%;
+        height: 30%;
+        border-radius: 50%;
+        border: 4px solid rgba(200, 169, 110, 0.2);
+        transform: translate(-50%, -50%) rotateX(70deg);
+      }
+      @keyframes planetFloat {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-15px);
+        }
+      }
+
+      .nebula-cloud {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(40px);
+        pointer-events: none;
+      }
+      .n1 {
+        width: 300px;
+        height: 200px;
+        background: rgba(0, 50, 120, 0.3);
+        top: 20%;
+        right: 20%;
+        animation: nebulaDrift 15s ease-in-out infinite;
+      }
+      .n2 {
+        width: 200px;
+        height: 300px;
+        background: rgba(0, 80, 150, 0.2);
+        top: 50%;
+        right: 40%;
+        animation: nebulaDrift 20s ease-in-out infinite 5s;
+      }
+      @keyframes nebulaDrift {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        50% {
+          transform: translate(20px, -20px);
+        }
+      }
+
+      .scene-02-content {
+        position: relative;
+        z-index: 10;
+        max-width: 45%;
+      }
+      .section-label {
+        font-family: "Rajdhani", sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.5em;
+        color: var(--celestial-cyan);
+        margin-bottom: 16px;
+        text-transform: uppercase;
+      }
+      .trishul-sep {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 16px 0;
+        opacity: 0.5;
+      }
+      .trishul-sep::before,
+      .trishul-sep::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--celestial-cyan);
+      }
+      .trishul-icon {
+        font-size: 16px;
+        color: var(--celestial-cyan);
+      }
+      .creation-h {
+        font-family: "Cinzel", serif;
+        font-size: clamp(36px, 6vw, 80px);
+        line-height: 1.05;
+        font-weight: 900;
+      }
+      .creation-h .big {
+        color: var(--star-white);
+      }
+      .creation-h .glow {
+        color: var(--celestial-cyan);
+        text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+      }
+      .creation-sub {
+        margin-top: 24px;
+      }
+      .creation-sub p {
+        font-family: "Rajdhani", sans-serif;
+        font-size: clamp(10px, 1vw, 12px);
+        letter-spacing: 0.35em;
+        color: rgba(255, 255, 255, 0.4);
+        margin-bottom: 6px;
+        text-transform: uppercase;
+      }
+
+      /* ===== SCENE 03 — CHAOS ===== */
+      #scene-chaos {
+        min-height: 120vh;
+        background: #000;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        padding-left: 5vw;
+        overflow: hidden;
+      }
+      .chaos-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          ellipse 100% 100% at 50% 0%,
+          rgba(80, 10, 10, 0.6) 0%,
+          #000 60%
+        );
+      }
+      /* city buildings */
+      .city-layer {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        pointer-events: none;
+      }
+      .buildings-far {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        height: 55%;
+        background: repeating-linear-gradient(
+          90deg,
+          transparent 0,
+          transparent 18px,
+          rgba(20, 5, 5, 0.9) 18px,
+          rgba(20, 5, 5, 0.9) 38px
+        );
+        mask-image: linear-gradient(to top, black 60%, transparent 100%);
+        -webkit-mask-image: linear-gradient(
+          to top,
+          black 60%,
+          transparent 100%
+        );
+      }
+      .buildings-mid {
+        position: absolute;
+        bottom: 0;
+        width: 130%;
+        left: -15%;
+        height: 65%;
+        background: repeating-linear-gradient(
+          90deg,
+          transparent 0,
+          transparent 12px,
+          rgba(15, 3, 3, 0.95) 12px,
+          rgba(15, 3, 3, 0.95) 35px,
+          transparent 35px,
+          transparent 48px,
+          rgba(15, 3, 3, 0.95) 48px,
+          rgba(15, 3, 3, 0.95) 80px
+        );
+        mask-image: linear-gradient(to top, black 70%, transparent 100%);
+        -webkit-mask-image: linear-gradient(
+          to top,
+          black 70%,
+          transparent 100%
+        );
+      }
+      .neon-glow-ground {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 30%;
+        background: linear-gradient(
+          to top,
+          rgba(150, 10, 0, 0.4) 0%,
+          transparent 100%
+        );
+      }
+      /* window lights */
+      .city-lights {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 70%;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      /* holographic ads */
+      .holo-ad {
+        position: absolute;
+        font-family: "Space Mono", monospace;
+        font-size: clamp(12px, 2vw, 22px);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: var(--chaos-red);
+        text-shadow:
+          0 0 15px var(--chaos-red),
+          0 0 40px rgba(200, 30, 0, 0.5);
+        animation: holoBlink var(--blink-speed, 2s) ease-in-out infinite;
+      }
+      @keyframes holoBlink {
+        0%,
+        100% {
+          opacity: 0.7;
+        }
+        50% {
+          opacity: 1;
+        }
+        85% {
+          opacity: 0.5;
+        }
+      }
+      .ad1 {
+        bottom: 55%;
+        right: 20%;
+        --blink-speed: 1.7s;
+      }
+      .ad2 {
+        bottom: 40%;
+        right: 38%;
+        --blink-speed: 2.3s;
+        font-size: clamp(10px, 1.5vw, 18px);
+      }
+      .ad3 {
+        bottom: 48%;
+        right: 8%;
+        --blink-speed: 1.2s;
+        color: rgba(255, 100, 0, 0.9);
+      }
+      .ad4 {
+        bottom: 35%;
+        right: 55%;
+        --blink-speed: 3s;
+        color: rgba(200, 0, 0, 0.7);
+      }
+
+      /* notifications */
+      .notif {
+        position: absolute;
+        background: rgba(15, 5, 5, 0.85);
+        border: 1px solid rgba(200, 30, 0, 0.3);
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-family: "Space Mono", monospace;
+        font-size: 10px;
+        color: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(8px);
+        box-shadow:
+          0 0 20px rgba(200, 30, 0, 0.15),
+          inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        max-width: 200px;
+        line-height: 1.4;
+        animation: notifFloat var(--float-speed, 8s) ease-in-out infinite;
+        pointer-events: none;
+      }
+      .notif .notif-title {
+        color: var(--chaos-red);
+        font-size: 8px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+      .notif .notif-big {
+        font-size: 18px;
+        font-weight: 700;
+        color: #fff;
+      }
+      @keyframes notifFloat {
+        0%,
+        100% {
+          transform: translateY(0) rotate(var(--rot, 0deg));
+        }
+        50% {
+          transform: translateY(-12px) rotate(var(--rot, 0deg));
+        }
+      }
+      .n-likes {
+        top: 15%;
+        right: 3%;
+        --float-speed: 7s;
+        --rot: -2deg;
+      }
+      .n-msg {
+        top: 35%;
+        right: 2%;
+        --float-speed: 9s;
+        --rot: 1deg;
+      }
+      .n-news {
+        bottom: 35%;
+        right: 1%;
+        --float-speed: 11s;
+        --rot: -1deg;
+        max-width: 180px;
+      }
+      .n-remind {
+        top: 55%;
+        right: 15%;
+        --float-speed: 8.5s;
+        --rot: 2deg;
+      }
+      .n-trending {
+        bottom: 45%;
+        left: 2%;
+        --float-speed: 10s;
+        --rot: -2deg;
+      }
+      .n-follow {
+        bottom: 25%;
+        right: 8%;
+        --float-speed: 6.5s;
+        --rot: 1deg;
+      }
+
+      /* silhouettes */
+      .human-silhouettes {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 35%;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 20px;
+        padding: 0 5%;
+        pointer-events: none;
+      }
+      .human-fig {
+        width: clamp(20px, 3vw, 35px);
+        background: rgba(0, 0, 0, 0.95);
+        border-radius: 50% 50% 0 0;
+        position: relative;
+      }
+      .human-fig::before {
+        content: "";
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 35%;
+        height: 35%;
+        background: inherit;
+        border-radius: 50%;
+      }
+      .human-fig::after {
+        content: "📱";
+        position: absolute;
+        bottom: 20%;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 8px;
+        filter: drop-shadow(0 0 4px var(--chaos-red));
+        animation: phoneGlow 2s ease-in-out infinite;
+      }
+      @keyframes phoneGlow {
+        0%,
+        100% {
+          opacity: 0.5;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      /* chaos glitch effect */
+      .chaos-glitch {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 5;
+      }
+      .glitch-line {
+        position: absolute;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: rgba(200, 30, 0, 0.3);
+        animation: glitchSweep var(--speed, 4s) linear infinite;
+      }
+      .glitch-line:nth-child(1) {
+        --speed: 3.1s;
+        top: 20%;
+      }
+      .glitch-line:nth-child(2) {
+        --speed: 5.7s;
+        top: 60%;
+      }
+      .glitch-line:nth-child(3) {
+        --speed: 4.3s;
+        top: 80%;
+      }
+      @keyframes glitchSweep {
+        0% {
+          transform: scaleX(0) translateX(-100%);
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        90% {
+          opacity: 1;
+        }
+        100% {
+          transform: scaleX(1) translateX(100%);
+          opacity: 0;
+        }
+      }
+
+      .scene-03-content {
+        position: relative;
+        z-index: 10;
+        max-width: 50%;
+      }
+      .chaos-h {
+        font-family: "Cinzel", serif;
+        font-size: clamp(40px, 9vw, 110px);
+        line-height: 0.95;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+      .chaos-h .chaos-white {
+        color: var(--star-white);
+        display: block;
+      }
+      .chaos-h .chaos-red-text {
+        color: var(--chaos-red);
+        display: block;
+        text-shadow: 0 0 30px rgba(200, 30, 0, 0.5);
+        position: relative;
+      }
+      .chaos-h .chaos-red-text::before {
+        content: attr(data-text);
+        position: absolute;
+        top: 0;
+        left: 2px;
+        color: rgba(255, 100, 100, 0.3);
+        clip-path: inset(30% 0 40% 0);
+        animation: textGlitch 3s infinite;
+      }
+      @keyframes textGlitch {
+        0%,
+        90%,
+        100% {
+          clip-path: inset(30% 0 40% 0);
+          transform: translateX(0);
+        }
+        93% {
+          clip-path: inset(10% 0 60% 0);
+          transform: translateX(-3px);
+        }
+        96% {
+          clip-path: inset(50% 0 20% 0);
+          transform: translateX(3px);
+        }
+      }
+      .chaos-pre {
+        font-family: "Space Mono", monospace;
+        font-size: clamp(9px, 1vw, 12px);
+        letter-spacing: 0.3em;
+        color: var(--chaos-red);
+        margin-bottom: 12px;
+      }
+      .chaos-sub {
+        margin-top: 20px;
+      }
+      .chaos-sub p {
+        font-family: "Rajdhani", sans-serif;
+        font-size: clamp(10px, 1.1vw, 13px);
+        letter-spacing: 0.3em;
+        color: rgba(255, 255, 255, 0.35);
+        margin-bottom: 5px;
+        text-transform: uppercase;
+      }
+      .chaos-sub .highlight {
+        color: var(--chaos-red) !important;
+        opacity: 1 !important;
+      }
+
+      /* ===== SCENE 04 — KAILASH ===== */
+      #scene-kailash {
+        min-height: 100vh;
+        background: #010810;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        padding-left: 6vw;
+      }
+      .kailash-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      /* mountains via CSS */
+      .mountain-layer {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+      }
+      .mtn-far {
+        height: 70%;
+        background: linear-gradient(
+          to bottom,
+          rgba(30, 50, 80, 0.4) 0%,
+          rgba(10, 20, 40, 0.8) 100%
+        );
+        clip-path: polygon(
+          0% 100%,
+          0% 60%,
+          10% 45%,
+          20% 55%,
+          30% 30%,
+          40% 50%,
+          50% 20%,
+          60% 45%,
+          70% 25%,
+          80% 50%,
+          90% 35%,
+          100% 55%,
+          100% 100%
+        );
+      }
+      .mtn-mid {
+        height: 75%;
+        background: linear-gradient(
+          to bottom,
+          rgba(40, 70, 110, 0.7) 0%,
+          rgba(5, 15, 30, 0.95) 100%
+        );
+        clip-path: polygon(
+          0% 100%,
+          0% 70%,
+          8% 55%,
+          18% 65%,
+          28% 38%,
+          35% 50%,
+          42% 22%,
+          50% 15%,
+          58% 22%,
+          65% 50%,
+          72% 38%,
+          80% 65%,
+          88% 55%,
+          96% 70%,
+          100% 65%,
+          100% 100%
+        );
+      }
+      .mtn-near {
+        height: 55%;
+        background: linear-gradient(
+          to bottom,
+          rgba(20, 40, 70, 0.9) 0%,
+          rgba(2, 8, 18, 1) 100%
+        );
+        clip-path: polygon(
+          0% 100%,
+          0% 80%,
+          15% 65%,
+          30% 78%,
+          45% 55%,
+          55% 45%,
+          65% 60%,
+          80% 75%,
+          100% 60%,
+          100% 100%
+        );
+      }
+      /* snow on peak */
+      .mtn-snow {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      .moon-kailash {
+        position: absolute;
+        top: 8%;
+        right: 8%;
+        width: clamp(60px, 8vw, 100px);
+        height: clamp(60px, 8vw, 100px);
+        border-radius: 50%;
+        background: radial-gradient(circle at 40% 40%, #e8f4f8, #b8d4e8);
+        box-shadow:
+          0 0 40px rgba(184, 212, 232, 0.5),
+          0 0 80px rgba(184, 212, 232, 0.2),
+          0 0 150px rgba(74, 158, 190, 0.1);
+        animation: moonPulse 6s ease-in-out infinite;
+      }
+      @keyframes moonPulse {
+        0%,
+        100% {
+          box-shadow:
+            0 0 40px rgba(184, 212, 232, 0.5),
+            0 0 80px rgba(184, 212, 232, 0.2);
+        }
+        50% {
+          box-shadow:
+            0 0 60px rgba(184, 212, 232, 0.7),
+            0 0 120px rgba(184, 212, 232, 0.3);
+        }
+      }
+
+      .kailash-cloud {
+        position: absolute;
+        border-radius: 100px;
+        background: rgba(50, 80, 120, 0.25);
+        filter: blur(20px);
+        animation: cloudDrift var(--cd, 20s) ease-in-out infinite;
+      }
+      .kc1 {
+        width: 300px;
+        height: 80px;
+        top: 35%;
+        left: 15%;
+        --cd: 18s;
+      }
+      .kc2 {
+        width: 200px;
+        height: 60px;
+        top: 42%;
+        right: 25%;
+        --cd: 23s;
+        animation-delay: -5s;
+      }
+      .kc3 {
+        width: 400px;
+        height: 100px;
+        top: 28%;
+        left: 30%;
+        --cd: 28s;
+        animation-delay: -10s;
+      }
+      @keyframes cloudDrift {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        50% {
+          transform: translateX(30px);
+        }
+      }
+
+      /* shiva meditation figure — CSS art */
+      .shiva-kailash {
+        position: absolute;
+        bottom: 18%;
+        right: 8%;
+        width: clamp(150px, 22vw, 280px);
+        pointer-events: none;
+        animation: shivaGlow 5s ease-in-out infinite;
+        filter: drop-shadow(0 0 20px rgba(74, 158, 190, 0.3));
+      }
+      @keyframes shivaGlow {
+        0%,
+        100% {
+          filter: drop-shadow(0 0 20px rgba(74, 158, 190, 0.3));
+        }
+        50% {
+          filter: drop-shadow(0 0 40px rgba(74, 158, 190, 0.5))
+            drop-shadow(0 -5px 30px rgba(0, 212, 255, 0.2));
+        }
+      }
+
+      /* trishul near shiva */
+      .trishul-kailash {
+        position: absolute;
+        bottom: 18%;
+        right: 5%;
+        font-size: clamp(30px, 4vw, 50px);
+        color: rgba(74, 158, 190, 0.4);
+        filter: drop-shadow(0 0 10px rgba(74, 158, 190, 0.3));
+        animation: trishulSway 6s ease-in-out infinite;
+      }
+      @keyframes trishulSway {
+        0%,
+        100% {
+          transform: rotate(-3deg);
+        }
+        50% {
+          transform: rotate(2deg);
+        }
+      }
+
+      .prayer-flags {
+        position: absolute;
+        top: 22%;
+        right: 5%;
+        left: 40%;
+        display: flex;
+        gap: 0;
+        align-items: flex-start;
+        pointer-events: none;
+      }
+      .flag {
+        width: clamp(12px, 2vw, 20px);
+        height: clamp(8px, 1.5vw, 14px);
+        margin-right: 2px;
+        animation: flagWave 2s ease-in-out infinite;
+      }
+      .flag:nth-child(1) {
+        background: rgba(255, 200, 0, 0.5);
+        animation-delay: 0s;
+      }
+      .flag:nth-child(2) {
+        background: rgba(255, 255, 255, 0.4);
+        animation-delay: 0.2s;
+      }
+      .flag:nth-child(3) {
+        background: rgba(200, 0, 0, 0.5);
+        animation-delay: 0.4s;
+      }
+      .flag:nth-child(4) {
+        background: rgba(0, 100, 200, 0.5);
+        animation-delay: 0.6s;
+      }
+      .flag:nth-child(5) {
+        background: rgba(0, 150, 50, 0.5);
+        animation-delay: 0.8s;
+      }
+      .flag:nth-child(6) {
+        background: rgba(255, 200, 0, 0.5);
+        animation-delay: 1s;
+      }
+      @keyframes flagWave {
+        0%,
+        100% {
+          transform: skewX(0deg);
+        }
+        50% {
+          transform: skewX(-15deg);
+        }
+      }
+
+      .scene-04-content {
+        position: relative;
+        z-index: 10;
+        max-width: 48%;
+      }
+      .kailash-label {
+        font-family: "Rajdhani", sans-serif;
+        font-size: 10px;
+        letter-spacing: 0.5em;
+        color: var(--celestial-cyan);
+        margin-bottom: 8px;
+      }
+      .kailash-h {
+        font-family: "Cinzel", serif;
+        font-size: clamp(28px, 5vw, 64px);
+        line-height: 1.1;
+        font-weight: 900;
+      }
+      .kailash-h .still-line {
+        font-size: clamp(40px, 7vw, 88px);
+        color: var(--celestial-cyan);
+        text-shadow: 0 0 40px rgba(0, 212, 255, 0.4);
+        display: block;
+      }
+      .kailash-sub {
+        margin-top: 20px;
+        font-family: "Rajdhani", sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.5em;
+        color: rgba(184, 212, 232, 0.5);
+        text-transform: uppercase;
+      }
+
+      /* snowflakes */
+      .snowflake {
+        position: absolute;
+        color: #b8d4e8;
+        pointer-events: none;
+        animation: snowFall var(--sf, 8s) linear infinite;
+        opacity: 0.6;
+        font-size: var(--fs, 12px);
+      }
+      @keyframes snowFall {
+        0% {
+          transform: translateY(-20px) translateX(0) rotate(0deg);
+          opacity: 0;
+        }
+        10% {
+          opacity: 0.6;
+        }
+        90% {
+          opacity: 0.4;
+        }
+        100% {
+          transform: translateY(105vh) translateX(var(--drift, 20px))
+            rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      /* ===== SCENE 05 — TANDAVA ===== */
+      #scene-tandava {
+        min-height: 130vh;
+        background: #000;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        padding-left: 5vw;
+      }
+      .tandava-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          ellipse 70% 70% at 60% 50%,
+          rgba(60, 10, 0, 0.8) 0%,
+          rgba(20, 3, 0, 0.9) 50%,
+          #000 100%
+        );
+        overflow: hidden;
+      }
+      /* lava ground */
+      .lava-ground {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 35%;
+        background: linear-gradient(
+          to top,
+          rgba(180, 40, 0, 0.8) 0%,
+          rgba(80, 15, 0, 0.6) 40%,
+          transparent 100%
+        );
+      }
+      .lava-crack {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 35%;
+        pointer-events: none;
+      }
+      /* fire halo */
+      .fire-halo {
+        position: absolute;
+        top: 50%;
+        right: 10%;
+        transform: translate(0, -50%);
+        width: clamp(200px, 35vw, 450px);
+        height: clamp(200px, 35vw, 450px);
+        border-radius: 50%;
+        border: clamp(6px, 1vw, 12px) solid rgba(200, 60, 0, 0.6);
+        box-shadow:
+          0 0 40px rgba(255, 100, 0, 0.5),
+          0 0 80px rgba(200, 40, 0, 0.3),
+          inset 0 0 40px rgba(255, 60, 0, 0.3);
+        animation: haloSpin 4s linear infinite;
+      }
+      @keyframes haloSpin {
+        from {
+          transform: translate(0, -50%) rotate(0deg);
+        }
+        to {
+          transform: translate(0, -50%) rotate(360deg);
+        }
+      }
+      .fire-halo::before {
+        content: "";
+        position: absolute;
+        top: -8%;
+        left: -8%;
+        right: -8%;
+        bottom: -8%;
+        border-radius: 50%;
+        border: 3px solid rgba(255, 150, 0, 0.3);
+        animation: haloSpin 6s linear infinite reverse;
+      }
+      .fire-halo::after {
+        content: "";
+        position: absolute;
+        top: -16%;
+        left: -16%;
+        right: -16%;
+        bottom: -16%;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 80, 0, 0.15);
+        animation: haloSpin 10s linear infinite;
+      }
+
+      /* lightning */
+      .lightning {
+        position: absolute;
+        top: 10%;
+        right: 25%;
+        width: 3px;
+        height: 40%;
+        background: linear-gradient(
+          to bottom,
+          rgba(200, 220, 255, 0.9) 0%,
+          rgba(100, 150, 255, 0.5) 50%,
+          transparent 100%
+        );
+        clip-path: polygon(
+          40% 0%,
+          60% 0%,
+          55% 40%,
+          75% 40%,
+          25% 100%,
+          40% 55%,
+          20% 55%
+        );
+        filter: drop-shadow(0 0 8px rgba(150, 200, 255, 0.9));
+        animation: lightFlash 3s ease-in-out infinite;
+      }
+      .lightning2 {
+        right: 15%;
+        top: 5%;
+        height: 35%;
+        animation-delay: 1.5s;
+        animation-duration: 4.5s;
+      }
+      @keyframes lightFlash {
+        0%,
+        85%,
+        100% {
+          opacity: 0;
+        }
+        86%,
+        88%,
+        90%,
+        92% {
+          opacity: 1;
+        }
+        87%,
+        89%,
+        91% {
+          opacity: 0.2;
+        }
+      }
+
+      /* floating temple ruins */
+      .temple-ruin {
+        position: absolute;
+        pointer-events: none;
+        opacity: 0.4;
+        animation: ruinFloat var(--rf, 15s) ease-in-out infinite;
+        filter: drop-shadow(0 0 10px rgba(200, 80, 0, 0.3));
+      }
+      .ruin1 {
+        top: 15%;
+        right: 30%;
+        font-size: 40px;
+        --rf: 12s;
+      }
+      .ruin2 {
+        top: 25%;
+        right: 48%;
+        font-size: 28px;
+        --rf: 17s;
+        animation-delay: -6s;
+      }
+      @keyframes ruinFloat {
+        0%,
+        100% {
+          transform: translateY(0) rotate(-5deg);
+        }
+        50% {
+          transform: translateY(-20px) rotate(5deg);
+        }
+      }
+
+      /* Shiva tantava figure */
+      .shiva-tandava {
+        position: absolute;
+        top: 5%;
+        right: 8%;
+        width: clamp(180px, 30vw, 400px);
+        pointer-events: none;
+        animation: tandavaShake 0.5s ease-in-out infinite;
+        filter: drop-shadow(0 0 30px rgba(200, 80, 0, 0.5));
+      }
+      @keyframes tandavaShake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-2px);
+        }
+        75% {
+          transform: translateX(2px);
+        }
+      }
+
+      /* fire particles canvas */
+      #fire-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .scene-05-content {
+        position: relative;
+        z-index: 10;
+        max-width: 50%;
+      }
+      .tandava-label {
+        font-family: "Rajdhani", sans-serif;
+        font-size: 10px;
+        letter-spacing: 0.5em;
+        color: var(--chaos-red);
+        margin-bottom: 12px;
+      }
+      .tandava-h {
+        font-family: "Cinzel", serif;
+        font-size: clamp(36px, 8vw, 100px);
+        line-height: 0.95;
+        font-weight: 900;
+      }
+      .tandava-h .t-white {
+        color: var(--star-white);
+        display: block;
+      }
+      .tandava-h .t-orange {
+        color: var(--lava-orange);
+        display: block;
+        font-size: clamp(50px, 10vw, 130px);
+        text-shadow:
+          0 0 40px rgba(255, 68, 0, 0.6),
+          0 0 80px rgba(200, 30, 0, 0.3);
+        animation: awaken 2s ease-in-out infinite;
+      }
+      @keyframes awaken {
+        0%,
+        100% {
+          text-shadow:
+            0 0 40px rgba(255, 68, 0, 0.6),
+            0 0 80px rgba(200, 30, 0, 0.3);
+        }
+        50% {
+          text-shadow:
+            0 0 60px rgba(255, 100, 0, 0.9),
+            0 0 120px rgba(255, 68, 0, 0.5);
+        }
+      }
+      .tandava-sub {
+        margin-top: 20px;
+      }
+      .tandava-sub p {
+        font-family: "Rajdhani", sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.35em;
+        color: rgba(255, 255, 255, 0.35);
+        margin-bottom: 5px;
+        text-transform: uppercase;
+      }
+      .tandava-sub .t-highlight {
+        color: var(--chaos-red) !important;
+        opacity: 1 !important;
+      }
+
+      /* lava particles */
+      .lava-particle {
+        position: absolute;
+        border-radius: 50%;
+        background: var(--lava-orange);
+        box-shadow: 0 0 6px var(--lava-orange);
+        pointer-events: none;
+        animation: lavaRise var(--lr, 3s) ease-out infinite;
+      }
+      @keyframes lavaRise {
+        0% {
+          transform: translateY(0) scale(1);
+          opacity: 0.8;
+        }
+        100% {
+          transform: translateY(-200px) translateX(var(--lx, 0px)) scale(0.1);
+          opacity: 0;
+        }
+      }
+
+      /* ===== SCENE 06 — FINAL SILENCE ===== */
+      #scene-final {
+        min-height: 100vh;
+        background: radial-gradient(
+          ellipse 80% 80% at 50% 50%,
+          #020810 0%,
+          #000 100%
+        );
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        padding-left: 6vw;
+      }
+      .final-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      /* giant shiva silhouette back-facing */
+      .shiva-final {
+        position: absolute;
+        right: 5%;
+        bottom: 15%;
+        width: clamp(220px, 35vw, 460px);
+        pointer-events: none;
+        opacity: 0.85;
+        filter: drop-shadow(0 -20px 60px rgba(74, 158, 190, 0.2));
+      }
+      /* meditating human */
+      .human-final {
+        position: absolute;
+        bottom: 12%;
+        right: 26%;
+        font-size: clamp(16px, 2.5vw, 28px);
+        opacity: 0.5;
+        filter: drop-shadow(0 0 8px rgba(200, 169, 110, 0.5));
+        animation: humanBreath 5s ease-in-out infinite;
+      }
+      @keyframes humanBreath {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.03);
+        }
+      }
+      /* reflective water */
+      .water-reflection {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 25%;
+        background: linear-gradient(
+          to top,
+          rgba(10, 20, 40, 0.9) 0%,
+          rgba(5, 12, 25, 0.6) 50%,
+          transparent 100%
+        );
+      }
+      .water-shimmer {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 20%;
+        background: repeating-linear-gradient(
+          90deg,
+          transparent 0,
+          transparent 40px,
+          rgba(74, 158, 190, 0.05) 40px,
+          rgba(74, 158, 190, 0.05) 80px
+        );
+        animation: shimmer 4s ease-in-out infinite;
+      }
+      @keyframes shimmer {
+        0%,
+        100% {
+          opacity: 0.5;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      .crescent-final {
+        position: absolute;
+        top: 8%;
+        right: 15%;
+        font-size: clamp(20px, 3vw, 36px);
+        color: #c8d8e8;
+        filter: drop-shadow(0 0 20px rgba(184, 212, 232, 0.6));
+        animation: moonGlow 5s ease-in-out infinite;
+      }
+
+      .scene-06-content {
+        position: relative;
+        z-index: 10;
+        max-width: 50%;
+      }
+      .final-label {
+        font-family: "Rajdhani", sans-serif;
+        font-size: 10px;
+        letter-spacing: 0.5em;
+        color: var(--celestial-cyan);
+        margin-bottom: 16px;
+      }
+      .final-h {
+        font-family: "Cinzel", serif;
+        font-size: clamp(32px, 6vw, 80px);
+        line-height: 1.1;
+        font-weight: 900;
+      }
+      .final-h .f-and {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 300;
+        display: block;
+        font-size: clamp(24px, 4vw, 52px);
+      }
+      .final-h .f-silence {
+        color: var(--star-white);
+        display: block;
+      }
+      .final-h .f-waits {
+        color: var(--celestial-cyan);
+        display: block;
+        text-shadow: 0 0 40px rgba(0, 212, 255, 0.4);
+        font-size: clamp(40px, 7vw, 90px);
+      }
+      .final-sub {
+        margin-top: 20px;
+        font-family: "Rajdhani", sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.35em;
+        color: rgba(255, 255, 255, 0.3);
+        text-transform: uppercase;
+        line-height: 2;
+      }
+
+      .cta-btn {
+        margin-top: 40px;
+        display: inline-block;
+        padding: 14px 40px;
+        border: 1px solid var(--celestial-cyan);
+        color: var(--star-white);
+        font-family: "Rajdhani", sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.5em;
+        text-transform: uppercase;
+        text-decoration: none;
+        background: transparent;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s;
+        animation: btnBreath 3s ease-in-out infinite;
+      }
+      .cta-btn:hover {
+        background: rgba(0, 212, 255, 0.1);
+        box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+      }
+      @keyframes btnBreath {
+        0%,
+        100% {
+          box-shadow: 0 0 15px rgba(0, 212, 255, 0.1);
+        }
+        50% {
+          box-shadow: 0 0 30px rgba(0, 212, 255, 0.25);
+        }
+      }
+
+      /* SECTION DIVIDERS */
+      .scene-divider {
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--celestial-cyan),
+          transparent
+        );
+        opacity: 0.15;
+      }
+
+      /* scroll-triggered reveal */
+      .reveal {
+        opacity: 0;
+        transform: translateY(30px);
+        transition:
+          opacity 0.8s ease,
+          transform 0.8s ease;
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .reveal-delay-1 {
+        transition-delay: 0.15s;
+      }
+      .reveal-delay-2 {
+        transition-delay: 0.3s;
+      }
+      .reveal-delay-3 {
+        transition-delay: 0.45s;
+      }
+      .reveal-delay-4 {
+        transition-delay: 0.6s;
+      }
+
+      /* OVERLAY - scene transition flashes */
+      #flash-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 200;
+        background: #fff;
+        opacity: 0;
+        transition: opacity 0.05s;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Custom cursor -->
+    <div id="cursor">
+      <svg width="20" height="28" viewBox="0 0 20 28" fill="none">
+        <line
+          x1="10"
+          y1="0"
+          x2="10"
+          y2="28"
+          stroke="#00d4ff"
+          stroke-width="1.5"
+        />
+        <line
+          x1="0"
+          y1="8"
+          x2="20"
+          y2="8"
+          stroke="#00d4ff"
+          stroke-width="1.5"
+        />
+        <line
+          x1="0"
+          y1="8"
+          x2="0"
+          y2="18"
+          stroke="#00d4ff"
+          stroke-width="1.5"
+        />
+        <line
+          x1="20"
+          y1="8"
+          x2="20"
+          y2="18"
+          stroke="#00d4ff"
+          stroke-width="1.5"
+        />
+        <line
+          x1="0"
+          y1="18"
+          x2="3"
+          y2="28"
+          stroke="#00d4ff"
+          stroke-width="1.5"
+        />
+        <line
+          x1="20"
+          y1="18"
+          x2="17"
+          y2="28"
+          stroke="#00d4ff"
+          stroke-width="1.5"
+        />
+      </svg>
+    </div>
+    <div id="cursor-trail"></div>
+    <div id="flash-overlay"></div>
+
+    <!-- Stars canvas -->
+    <canvas id="star-canvas"></canvas>
+
+    <!-- Nav rail -->
+    <div id="nav-rail">
+      <div class="rail-line"></div>
+      <div class="rail-dot active" data-scene="0">
+        <span class="dot-label">01 VOID</span>
+      </div>
+      <div class="rail-line"></div>
+      <div class="rail-dot" data-scene="1">
+        <span class="dot-label">02 CREATION</span>
+      </div>
+      <div class="rail-line"></div>
+      <div class="rail-dot" data-scene="2">
+        <span class="dot-label">03 CHAOS</span>
+      </div>
+      <div class="rail-line"></div>
+      <div class="rail-dot" data-scene="3">
+        <span class="dot-label">04 KAILASH</span>
+      </div>
+      <div class="rail-line"></div>
+      <div class="rail-dot" data-scene="4">
+        <span class="dot-label">05 TANDAVA</span>
+      </div>
+      <div class="rail-line"></div>
+      <div class="rail-dot" data-scene="5">
+        <span class="dot-label">06 SILENCE</span>
+      </div>
+      <div class="rail-line"></div>
+    </div>
+
+    <div id="scene-num">01</div>
+    <div id="logo">✦ SHIVA</div>
+    <div id="scroll-progress"><div id="scroll-fill"></div></div>
+
+    <!-- ===== SCENE 01 — VOID ===== -->
+    <section class="scene" id="scene-void">
+      <div class="cosmic-rings">
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="ring"></div>
+      </div>
+      <div class="shiva-silhouette">
+        <div class="shiva-svg-wrap">
+          <div class="shiva-aura"></div>
+          <div class="crescent-moon">☽</div>
+          <!-- Shiva silhouette via SVG -->
+          <svg
+            viewBox="0 0 400 500"
+            width="100%"
+            height="100%"
+            xmlns="http://www.w3.org/2000/svg"
+            style="opacity: 0.9"
+          >
+            <defs>
+              <radialGradient id="shivaGrad" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#0d2035" />
+                <stop offset="100%" stop-color="#000" />
+              </radialGradient>
+              <filter id="rimLight">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="4" result="coloredBlur" />
+                <feMerge>
+                  <feMergeNode in="coloredBlur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+            <!-- Body glow -->
+            <ellipse
+              cx="200"
+              cy="320"
+              rx="90"
+              ry="130"
+              fill="rgba(0,212,255,0.04)"
+              filter="url(#glow)"
+            />
+            <!-- Seated body -->
+            <ellipse
+              cx="200"
+              cy="370"
+              rx="100"
+              ry="60"
+              fill="url(#shivaGrad)"
+            />
+            <!-- Torso -->
+            <path
+              d="M150,280 Q160,220 200,200 Q240,220 250,280 Q240,330 200,340 Q160,330 150,280Z"
+              fill="url(#shivaGrad)"
+            />
+            <!-- Head -->
+            <ellipse cx="200" cy="170" rx="45" ry="55" fill="url(#shivaGrad)" />
+            <!-- Matted hair -->
+            <path
+              d="M160,140 Q180,80 200,60 Q220,80 240,140"
+              fill="none"
+              stroke="rgba(0,150,200,0.3)"
+              stroke-width="3"
+            />
+            <path
+              d="M165,135 Q175,90 200,70 Q225,90 235,135"
+              fill="none"
+              stroke="rgba(0,150,200,0.2)"
+              stroke-width="2"
+            />
+            <path
+              d="M170,130 Q185,100 200,85 Q215,100 230,130"
+              fill="url(#shivaGrad)"
+              stroke="rgba(0,150,200,0.15)"
+              stroke-width="1"
+            />
+            <!-- Hair strands flowing -->
+            <path
+              d="M160,160 Q130,200 120,260"
+              fill="none"
+              stroke="rgba(0,100,160,0.3)"
+              stroke-width="4"
+            />
+            <path
+              d="M240,160 Q270,200 280,260"
+              fill="none"
+              stroke="rgba(0,100,160,0.3)"
+              stroke-width="4"
+            />
+            <!-- Third eye -->
+            <ellipse
+              cx="200"
+              cy="155"
+              rx="6"
+              ry="4"
+              fill="rgba(0,212,255,0.7)"
+              filter="url(#glow)"
+            />
+            <ellipse
+              cx="200"
+              cy="155"
+              rx="3"
+              ry="2"
+              fill="#00d4ff"
+              filter="url(#glow)"
+            />
+            <!-- Rim light on edges -->
+            <path
+              d="M155,200 Q145,250 148,290 Q155,330 200,340"
+              fill="none"
+              stroke="rgba(0,212,255,0.15)"
+              stroke-width="3"
+            />
+            <path
+              d="M245,200 Q255,250 252,290 Q245,330 200,340"
+              fill="none"
+              stroke="rgba(0,212,255,0.15)"
+              stroke-width="3"
+            />
+            <!-- Beads necklace -->
+            <path
+              d="M170,215 Q200,230 230,215"
+              fill="none"
+              stroke="rgba(200,169,110,0.3)"
+              stroke-width="3"
+              stroke-dasharray="4,3"
+            />
+            <!-- Arms in meditation -->
+            <path
+              d="M150,280 Q120,310 130,340 Q140,360 160,355 Q180,350 200,350"
+              fill="url(#shivaGrad)"
+              stroke="rgba(0,150,200,0.1)"
+              stroke-width="1"
+            />
+            <path
+              d="M250,280 Q280,310 270,340 Q260,360 240,355 Q220,350 200,350"
+              fill="url(#shivaGrad)"
+              stroke="rgba(0,150,200,0.1)"
+              stroke-width="1"
+            />
+            <!-- Legs crossed -->
+            <path
+              d="M120,380 Q160,360 200,370 Q240,360 280,380 Q260,420 200,420 Q140,420 120,380Z"
+              fill="url(#shivaGrad)"
+            />
+            <!-- Ground glow -->
+            <ellipse
+              cx="200"
+              cy="420"
+              rx="120"
+              ry="20"
+              fill="rgba(0,212,255,0.05)"
+              filter="url(#glow)"
+            />
+          </svg>
+        </div>
+      </div>
+      <div class="scene-01-text">
+        <div class="pre-line">॥ OM NAMAH SHIVAYA ॥</div>
+        <h1>
+          IN THE<br />BEGINNING,<br />THERE WAS<br />ONLY <span>SILENCE</span>
+        </h1>
+      </div>
+      <div class="scroll-hint">SCROLL TO WITNESS</div>
+    </section>
+
+    <div class="scene-divider"></div>
+
+    <!-- ===== SCENE 02 — CREATION ===== -->
+    <section class="scene" id="scene-creation">
+      <div class="galaxy-bg"></div>
+      <div class="galaxy-spiral"></div>
+      <div class="galaxy-arms"></div>
+      <div class="nebula-cloud n1"></div>
+      <div class="nebula-cloud n2"></div>
+      <div class="planet p1"></div>
+      <div class="planet p2"></div>
+      <div class="planet p3"></div>
+      <div class="planet p4"></div>
+      <div class="scene-02-content">
+        <div class="section-label reveal">FROM SILENCE — SECTION 02</div>
+        <div class="trishul-sep reveal reveal-delay-1">
+          <span class="trishul-icon">🔱</span>
+        </div>
+        <div class="creation-h reveal reveal-delay-1">
+          <span class="big">FROM</span><br />
+          <span class="glow">SILENCE…</span><br />
+          <span class="big" style="font-size: 0.7em">EXISTENCE</span><br />
+          <span class="big" style="font-size: 0.7em">EMERGED.</span>
+        </div>
+        <div class="trishul-sep reveal reveal-delay-2">
+          <span class="trishul-icon">🔱</span>
+        </div>
+        <div class="creation-sub reveal reveal-delay-3">
+          <p>GALAXIES WERE BORN.</p>
+          <p>STARS IGNITED.</p>
+          <p>TIME BEGAN TO FLOW.</p>
+          <p>LIFE AWAKENED.</p>
+        </div>
+      </div>
+      <div class="scroll-hint" style="color: rgba(0, 212, 255, 0.3)">
+        SCROLL TO WITNESS CREATION
+      </div>
+    </section>
+
+    <div
+      class="scene-divider"
+      style="
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--chaos-red),
+          transparent
+        );
+      "
+    ></div>
+
+    <!-- ===== SCENE 03 — CHAOS ===== -->
+    <section class="scene" id="scene-chaos">
+      <div class="chaos-bg"></div>
+      <canvas
+        id="chaos-canvas"
+        style="
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          pointer-events: none;
+          z-index: 1;
+        "
+      ></canvas>
+      <div class="city-layer">
+        <div class="buildings-far"></div>
+        <div class="buildings-mid"></div>
+        <div class="neon-glow-ground"></div>
+      </div>
+      <div class="holo-ad ad1">CONSUME</div>
+      <div class="holo-ad ad2">OBEY</div>
+      <div class="holo-ad ad3">BUY</div>
+      <div class="holo-ad ad4">SLEEP</div>
+      <!-- Notifications -->
+      <div class="notif n-likes reveal">
+        <div class="notif-title">❤ Likes</div>
+        <div class="notif-big">2,736</div>
+      </div>
+      <div class="notif n-msg reveal reveal-delay-1">
+        <div class="notif-title">✉ Messages</div>
+        <div class="notif-big">999+</div>
+        <div>New Messages</div>
+      </div>
+      <div class="notif n-news reveal reveal-delay-2">
+        <div class="notif-title" style="color: var(--lava-orange)">
+          ⚡ BREAKING NEWS
+        </div>
+        <div>Another day.<br />Another tragedy.<br />Another distraction.</div>
+      </div>
+      <div class="notif n-remind reveal reveal-delay-1">
+        <div class="notif-title">⏰ REMINDER</div>
+        <div>
+          You are not enough.<br /><small
+            style="color: rgba(255, 255, 255, 0.4)"
+            >Do more. Be more.</small
+          >
+        </div>
+      </div>
+      <div class="notif n-trending reveal reveal-delay-3">
+        <div class="notif-title">🔥 TRENDING NOW</div>
+        <div>What everyone<br />is talking about.</div>
+      </div>
+      <div class="notif n-follow reveal reveal-delay-2">
+        <div class="notif-title">👤 Followers</div>
+        <div class="notif-big">10K</div>
+      </div>
+      <!-- Glitch lines -->
+      <div class="chaos-glitch">
+        <div class="glitch-line"></div>
+        <div class="glitch-line"></div>
+        <div class="glitch-line"></div>
+      </div>
+      <!-- Silhouettes -->
+      <div class="human-silhouettes">
+        <div class="human-fig" style="height: 80px"></div>
+        <div class="human-fig" style="height: 95px"></div>
+        <div class="human-fig" style="height: 70px"></div>
+        <div class="human-fig" style="height: 100px"></div>
+        <div class="human-fig" style="height: 85px"></div>
+      </div>
+      <div class="scene-03-content">
+        <div class="chaos-pre reveal">HUMANITY — SECTION 03</div>
+        <div class="chaos-h reveal reveal-delay-1">
+          <span class="chaos-white">FORGOT</span>
+          <span class="chaos-red-text" data-text="SILENCE.">SILENCE.</span>
+        </div>
+        <div class="trishul-sep reveal reveal-delay-2" style="opacity: 0.3">
+          <span class="trishul-icon" style="color: var(--chaos-red)">🔱</span>
+        </div>
+        <div class="chaos-sub reveal reveal-delay-3">
+          <p>NOISE BECAME OUR GOD.</p>
+          <p>DISTRACTION BECAME OUR LIFE.</p>
+          <p class="highlight">PEACE BECAME A MEMORY.</p>
+        </div>
+      </div>
+      <div class="scroll-hint" style="color: rgba(200, 30, 0, 0.4)">
+        SCROLL TO SEE THE CHAOS
+      </div>
+    </section>
+
+    <div
+      class="scene-divider"
+      style="
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--kailash-ice),
+          transparent
+        );
+      "
+    ></div>
+
+    <!-- ===== SCENE 04 — KAILASH ===== -->
+    <section class="scene" id="scene-kailash">
+      <div class="kailash-bg">
+        <div class="mountain-layer mtn-far"></div>
+        <div class="mountain-layer mtn-mid"></div>
+        <div class="mountain-layer mtn-near"></div>
+        <div class="moon-kailash"></div>
+        <div class="kailash-cloud kc1"></div>
+        <div class="kailash-cloud kc2"></div>
+        <div class="kailash-cloud kc3"></div>
+      </div>
+      <!-- Prayer flags -->
+      <div class="prayer-flags" id="prayer-flags">
+        <div class="flag"></div>
+        <div class="flag"></div>
+        <div class="flag"></div>
+        <div class="flag"></div>
+        <div class="flag"></div>
+        <div class="flag"></div>
+        <div class="flag"></div>
+        <div class="flag"></div>
+      </div>
+      <!-- Shiva meditating -->
+      <div class="shiva-kailash">
+        <svg
+          viewBox="0 0 300 400"
+          xmlns="http://www.w3.org/2000/svg"
+          style="filter: drop-shadow(0 0 25px rgba(74, 158, 190, 0.4))"
+        >
+          <defs>
+            <radialGradient id="kailashShiva" cx="50%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#0a1e30" />
+              <stop offset="100%" stop-color="#020810" />
+            </radialGradient>
+          </defs>
+          <!-- aura -->
+          <ellipse
+            cx="150"
+            cy="200"
+            rx="110"
+            ry="150"
+            fill="rgba(74,158,190,0.05)"
+          />
+          <!-- body -->
+          <ellipse
+            cx="150"
+            cy="300"
+            rx="80"
+            ry="50"
+            fill="url(#kailashShiva)"
+          />
+          <path
+            d="M100,220 Q110,170 150,155 Q190,170 200,220 Q190,265 150,275 Q110,265 100,220Z"
+            fill="url(#kailashShiva)"
+          />
+          <!-- head -->
+          <ellipse
+            cx="150"
+            cy="125"
+            rx="38"
+            ry="45"
+            fill="url(#kailashShiva)"
+          />
+          <!-- jata (matted hair - tall) -->
+          <path
+            d="M120,105 Q135,50 150,30 Q165,50 180,105"
+            fill="url(#kailashShiva)"
+          />
+          <path
+            d="M115,100 Q125,55 150,38 Q175,55 185,100"
+            fill="none"
+            stroke="rgba(74,158,190,0.2)"
+            stroke-width="2"
+          />
+          <!-- hair strands -->
+          <path
+            d="M118,120 Q95,165 90,210"
+            stroke="rgba(0,80,120,0.4)"
+            stroke-width="5"
+            fill="none"
+          />
+          <path
+            d="M182,120 Q205,165 210,210"
+            stroke="rgba(0,80,120,0.4)"
+            stroke-width="5"
+            fill="none"
+          />
+          <!-- third eye -->
+          <ellipse
+            cx="150"
+            cy="112"
+            rx="5"
+            ry="3.5"
+            fill="rgba(0,212,255,0.8)"
+          />
+          <!-- tilak marks -->
+          <rect
+            x="146"
+            y="96"
+            width="2"
+            height="8"
+            fill="rgba(200,169,110,0.5)"
+            rx="1"
+          />
+          <!-- beads -->
+          <path
+            d="M125,170 Q150,182 175,170"
+            fill="none"
+            stroke="rgba(200,169,110,0.4)"
+            stroke-width="3"
+            stroke-dasharray="4,3"
+          />
+          <!-- arms meditation -->
+          <path
+            d="M100,230 Q75,255 80,285 Q88,305 110,300 Q130,295 150,295"
+            fill="url(#kailashShiva)"
+          />
+          <path
+            d="M200,230 Q225,255 220,285 Q212,305 190,300 Q170,295 150,295"
+            fill="url(#kailashShiva)"
+          />
+          <!-- hands in mudra -->
+          <ellipse
+            cx="95"
+            cy="295"
+            rx="18"
+            ry="12"
+            fill="url(#kailashShiva)"
+            stroke="rgba(74,158,190,0.2)"
+            stroke-width="1"
+          />
+          <ellipse
+            cx="205"
+            cy="295"
+            rx="18"
+            ry="12"
+            fill="url(#kailashShiva)"
+            stroke="rgba(74,158,190,0.2)"
+            stroke-width="1"
+          />
+          <!-- legs -->
+          <path
+            d="M80,310 Q120,290 150,300 Q180,290 220,310 Q200,355 150,355 Q100,355 80,310Z"
+            fill="url(#kailashShiva)"
+          />
+          <!-- rim light -->
+          <path
+            d="M102,178 Q93,220 95,265 Q100,295 150,305"
+            fill="none"
+            stroke="rgba(74,158,190,0.12)"
+            stroke-width="2"
+          />
+          <path
+            d="M198,178 Q207,220 205,265 Q200,295 150,305"
+            fill="none"
+            stroke="rgba(74,158,190,0.12)"
+            stroke-width="2"
+          />
+          <!-- ground glow -->
+          <ellipse
+            cx="150"
+            cy="355"
+            rx="100"
+            ry="15"
+            fill="rgba(74,158,190,0.06)"
+          />
+        </svg>
+      </div>
+      <div class="trishul-kailash">⚔</div>
+      <!-- Snowflakes generated by JS -->
+      <div id="snowflakes"></div>
+      <div class="scene-04-content">
+        <div class="kailash-label reveal">△ MOUNT KAILASH — SECTION 04</div>
+        <div
+          class="trishul-sep reveal reveal-delay-1"
+          style="opacity: 0.5; max-width: 200px"
+        >
+          <span class="trishul-icon" style="color: var(--celestial-cyan)"
+            >🔱</span
+          >
+        </div>
+        <div class="kailash-h reveal reveal-delay-1">
+          WHILE THE WORLD<br />
+          BURNED IN NOISE…<br />
+          <span class="still-line">SHIVA</span>
+          REMAINED STILL.
+        </div>
+        <div
+          class="trishul-sep reveal reveal-delay-2"
+          style="opacity: 0.3; max-width: 200px"
+        >
+          <span class="trishul-icon">🔱</span>
+        </div>
+        <div class="kailash-sub reveal reveal-delay-3">
+          SILENCE. STILLNESS. SHIVA.
+        </div>
+      </div>
+      <div class="scroll-hint" style="color: rgba(184, 212, 232, 0.3)">
+        SCROLL TO SEE CREATION
+      </div>
+      <div
+        class="water-reflection"
+        style="position: absolute; bottom: 0; left: 0"
+      ></div>
+    </section>
+
+    <div
+      class="scene-divider"
+      style="
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--lava-orange),
+          transparent
+        );
+      "
+    ></div>
+
+    <!-- ===== SCENE 05 — TANDAVA ===== -->
+    <section class="scene" id="scene-tandava">
+      <div class="tandava-bg"></div>
+      <canvas id="fire-canvas"></canvas>
+      <div class="fire-halo"></div>
+      <div class="lightning"></div>
+      <div class="lightning lightning2"></div>
+      <div class="temple-ruin ruin1">🏛</div>
+      <div class="temple-ruin ruin2">🏚</div>
+      <div class="lava-ground"></div>
+      <!-- Shiva Tandava -->
+      <div class="shiva-tandava">
+        <svg
+          viewBox="0 0 350 500"
+          xmlns="http://www.w3.org/2000/svg"
+          style="filter: drop-shadow(0 0 30px rgba(200, 80, 0, 0.5))"
+        >
+          <defs>
+            <radialGradient id="tandavaShiva" cx="45%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#1a0a00" />
+              <stop offset="100%" stop-color="#050000" />
+            </radialGradient>
+            <filter id="fireGlow">
+              <feGaussianBlur stdDeviation="5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <!-- body energy -->
+          <ellipse
+            cx="175"
+            cy="250"
+            rx="100"
+            ry="180"
+            fill="rgba(200,60,0,0.06)"
+            filter="url(#fireGlow)"
+          />
+          <!-- raised leg -->
+          <path
+            d="M175,330 Q210,300 240,270 Q260,250 255,230 Q245,215 225,225 Q200,240 185,280 Q175,310 175,330Z"
+            fill="url(#tandavaShiva)"
+          />
+          <!-- standing leg -->
+          <path
+            d="M175,330 Q155,370 150,410 Q148,440 160,450 Q175,455 185,445 Q195,430 190,400 Q185,370 175,330Z"
+            fill="url(#tandavaShiva)"
+          />
+          <!-- torso -->
+          <path
+            d="M130,200 Q140,145 175,130 Q210,145 220,200 Q215,250 175,260 Q135,250 130,200Z"
+            fill="url(#tandavaShiva)"
+          />
+          <!-- head -->
+          <ellipse
+            cx="175"
+            cy="105"
+            rx="40"
+            ry="48"
+            fill="url(#tandavaShiva)"
+          />
+          <!-- wild hair flying -->
+          <path
+            d="M140,85 Q110,40 80,20 Q95,60 135,75"
+            fill="url(#tandavaShiva)"
+          />
+          <path
+            d="M210,85 Q240,40 270,20 Q255,60 215,75"
+            fill="url(#tandavaShiva)"
+          />
+          <path
+            d="M155,70 Q150,20 145,0"
+            fill="none"
+            stroke="rgba(200,80,0,0.4)"
+            stroke-width="4"
+          />
+          <path
+            d="M175,65 Q175,15 178,0"
+            fill="none"
+            stroke="rgba(200,80,0,0.3)"
+            stroke-width="3"
+          />
+          <path
+            d="M195,70 Q200,20 205,0"
+            fill="none"
+            stroke="rgba(255,100,0,0.3)"
+            stroke-width="3"
+          />
+          <!-- multiple arms suggestion -->
+          <!-- Main right arm raised with trishul -->
+          <path
+            d="M215,165 Q245,140 265,110 Q275,95 268,85 Q258,75 248,82 Q232,95 220,120 Q208,145 215,165Z"
+            fill="url(#tandavaShiva)"
+          />
+          <!-- trishul -->
+          <line
+            x1="265"
+            y1="35"
+            x2="265"
+            y2="120"
+            stroke="rgba(200,169,110,0.7)"
+            stroke-width="3"
+          />
+          <line
+            x1="252"
+            y1="48"
+            x2="265"
+            y2="38"
+            stroke="rgba(200,169,110,0.7)"
+            stroke-width="2"
+          />
+          <line
+            x1="278"
+            y1="48"
+            x2="265"
+            y2="38"
+            stroke="rgba(200,169,110,0.7)"
+            stroke-width="2"
+          />
+          <line
+            x1="258"
+            y1="42"
+            x2="265"
+            y2="35"
+            stroke="rgba(200,169,110,0.7)"
+            stroke-width="2"
+          />
+          <line
+            x1="272"
+            y1="42"
+            x2="265"
+            y2="35"
+            stroke="rgba(200,169,110,0.7)"
+            stroke-width="2"
+          />
+          <line
+            x1="265"
+            y1="35"
+            x2="265"
+            y2="55"
+            stroke="rgba(200,169,110,0.7)"
+            stroke-width="2"
+          />
+          <!-- ghost arm hints -->
+          <path
+            d="M130,170 Q100,160 78,145"
+            fill="none"
+            stroke="rgba(200,60,0,0.2)"
+            stroke-width="8"
+          />
+          <path
+            d="M220,185 Q250,180 275,175"
+            fill="none"
+            stroke="rgba(200,60,0,0.15)"
+            stroke-width="8"
+          />
+          <path
+            d="M133,210 Q100,230 80,250"
+            fill="none"
+            stroke="rgba(200,60,0,0.15)"
+            stroke-width="6"
+          />
+          <!-- third eye OPEN + glowing -->
+          <ellipse
+            cx="175"
+            cy="92"
+            rx="7"
+            ry="5"
+            fill="rgba(255,100,0,0.9)"
+            filter="url(#fireGlow)"
+          />
+          <ellipse cx="175" cy="92" rx="3.5" ry="2.5" fill="#ffaa00" />
+          <!-- open eyes -->
+          <ellipse
+            cx="162"
+            cy="102"
+            rx="6"
+            ry="4"
+            fill="rgba(255,150,50,0.6)"
+          />
+          <ellipse
+            cx="188"
+            cy="102"
+            rx="6"
+            ry="4"
+            fill="rgba(255,150,50,0.6)"
+          />
+          <!-- rim light -->
+          <path
+            d="M130,170 Q120,215 125,265 Q130,295 175,305"
+            fill="none"
+            stroke="rgba(255,80,0,0.15)"
+            stroke-width="2"
+          />
+          <path
+            d="M220,170 Q230,215 225,265 Q220,295 175,305"
+            fill="none"
+            stroke="rgba(255,80,0,0.15)"
+            stroke-width="2"
+          />
+          <!-- ground energy -->
+          <ellipse
+            cx="165"
+            cy="455"
+            rx="80"
+            ry="15"
+            fill="rgba(200,60,0,0.1)"
+            filter="url(#fireGlow)"
+          />
+        </svg>
+      </div>
+      <!-- Lava particles generated by JS -->
+      <div id="lava-particles"></div>
+      <div class="scene-05-content">
+        <div class="tandava-label reveal">🔱 THE TANDAVA — SECTION 05</div>
+        <div
+          class="trishul-sep reveal reveal-delay-1"
+          style="opacity: 0.4; max-width: 180px"
+        >
+          <span class="trishul-icon" style="color: var(--chaos-red)">🔱</span>
+        </div>
+        <div class="tandava-h reveal reveal-delay-1">
+          <span class="t-white">HE DESTROYS</span>
+          <span class="t-white">ONLY TO</span>
+          <span class="t-orange">AWAKEN.</span>
+        </div>
+        <div
+          class="trishul-sep reveal reveal-delay-2"
+          style="opacity: 0.3; max-width: 180px"
+        >
+          <span class="trishul-icon" style="color: var(--lava-orange)">🔱</span>
+        </div>
+        <div class="tandava-sub reveal reveal-delay-3">
+          <p>DESTRUCTION IS NOT THE END.</p>
+          <p>IT IS THE CALLING OF</p>
+          <p class="t-highlight">A HIGHER BEGINNING.</p>
+        </div>
+      </div>
+      <div class="scroll-hint" style="color: rgba(255, 68, 0, 0.3)">
+        WITNESS THE DIVINE DANCE
+      </div>
+    </section>
+
+    <div class="scene-divider"></div>
+
+    <!-- ===== SCENE 06 — FINAL SILENCE ===== -->
+    <section class="scene" id="scene-final">
+      <div class="final-bg">
+        <div class="water-reflection"></div>
+        <div class="water-shimmer"></div>
+      </div>
+      <div class="crescent-final">☽</div>
+      <!-- Giant Shiva back-facing silhouette -->
+      <div class="shiva-final">
+        <svg
+          viewBox="0 0 400 550"
+          xmlns="http://www.w3.org/2000/svg"
+          style="filter: drop-shadow(-5px -10px 50px rgba(74, 158, 190, 0.2))"
+        >
+          <defs>
+            <radialGradient id="finalShiva" cx="50%" cy="20%" r="80%">
+              <stop offset="0%" stop-color="#060d18" />
+              <stop offset="100%" stop-color="#010408" />
+            </radialGradient>
+            <filter id="rimFinal">
+              <feGaussianBlur stdDeviation="3" />
+            </filter>
+          </defs>
+          <!-- cosmic aura -->
+          <ellipse
+            cx="200"
+            cy="280"
+            rx="160"
+            ry="240"
+            fill="rgba(74,158,190,0.03)"
+          />
+          <!-- main body back view -->
+          <path
+            d="M200,520 Q120,500 100,420 Q85,360 90,300 Q95,240 120,200 Q140,170 200,155 Q260,170 280,200 Q305,240 310,300 Q315,360 300,420 Q280,500 200,520Z"
+            fill="url(#finalShiva)"
+          />
+          <!-- massive head + jata -->
+          <ellipse cx="200" cy="130" rx="55" ry="65" fill="url(#finalShiva)" />
+          <!-- tall jata (hair tower) -->
+          <path
+            d="M155,95 Q170,30 200,5 Q230,30 245,95"
+            fill="url(#finalShiva)"
+          />
+          <path
+            d="M160,90 Q175,40 200,18 Q225,40 240,90"
+            fill="url(#finalShiva)"
+          />
+          <!-- hair flowing sideways -->
+          <path
+            d="M158,115 Q120,150 80,200 Q60,230 55,260"
+            fill="url(#finalShiva)"
+            stroke="rgba(74,158,190,0.08)"
+            stroke-width="1"
+          />
+          <path
+            d="M242,115 Q280,150 320,200 Q340,230 345,260"
+            fill="url(#finalShiva)"
+            stroke="rgba(74,158,190,0.08)"
+            stroke-width="1"
+          />
+          <!-- crescent in hair -->
+          <path
+            d="M178,55 Q190,45 200,48 Q208,45 215,52"
+            fill="none"
+            stroke="rgba(184,212,232,0.5)"
+            stroke-width="3"
+          />
+          <!-- shoulders broad -->
+          <ellipse cx="105" cy="210" rx="30" ry="18" fill="url(#finalShiva)" />
+          <ellipse cx="295" cy="210" rx="30" ry="18" fill="url(#finalShiva)" />
+          <!-- rim light (facing away, so light on back edges) -->
+          <path
+            d="M100,200 Q88,260 92,320 Q98,380 120,430 Q155,490 200,510"
+            fill="none"
+            stroke="rgba(74,158,190,0.18)"
+            stroke-width="3"
+          />
+          <path
+            d="M300,200 Q312,260 308,320 Q302,380 280,430 Q245,490 200,510"
+            fill="none"
+            stroke="rgba(74,158,190,0.18)"
+            stroke-width="3"
+          />
+          <!-- beads visible from back -->
+          <path
+            d="M155,190 Q200,205 245,190"
+            fill="none"
+            stroke="rgba(200,169,110,0.15)"
+            stroke-width="3"
+            stroke-dasharray="5,4"
+          />
+          <!-- ground -->
+          <ellipse
+            cx="200"
+            cy="530"
+            rx="140"
+            ry="20"
+            fill="rgba(74,158,190,0.04)"
+          />
+        </svg>
+      </div>
+      <!-- tiny meditating human -->
+      <div class="human-final">🧘</div>
+      <!-- gold particles from JS -->
+      <div id="gold-particles"></div>
+      <div class="scene-06-content">
+        <div class="final-label reveal">✦ FINAL SILENCE — SECTION 06</div>
+        <div
+          class="trishul-sep reveal reveal-delay-1"
+          style="opacity: 0.4; max-width: 200px"
+        >
+          <span class="trishul-icon">🔱</span>
+        </div>
+        <div class="final-h reveal reveal-delay-1">
+          <span class="f-and">And in</span>
+          <span class="f-silence">SILENCE…</span>
+          <span class="f-waits">SHIVA WAITS.</span>
+        </div>
+        <div
+          class="trishul-sep reveal reveal-delay-2"
+          style="opacity: 0.3; max-width: 200px"
+        >
+          <span class="trishul-icon">🔱</span>
+        </div>
+        <div class="final-sub reveal reveal-delay-3">
+          RETURN TO YOUR TRUE NATURE.<br />
+          THE JOURNEY IS WITHIN.
+        </div>
+        <button class="cta-btn reveal reveal-delay-4">
+          BEGIN YOUR JOURNEY
+        </button>
+      </div>
+    </section>
+
+    <script>
+      // ============================================================
+      // CURSOR
+      // ============================================================
+      const cursor = document.getElementById("cursor");
+      const trail = document.getElementById("cursor-trail");
+      let mx = 0,
+        my = 0,
+        tx = 0,
+        ty = 0;
+      document.addEventListener("mousemove", (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+        cursor.style.left = mx + "px";
+        cursor.style.top = my + "px";
+      });
+      setInterval(() => {
+        tx += (mx - tx) * 0.2;
+        ty += (my - ty) * 0.2;
+        trail.style.left = tx + "px";
+        trail.style.top = ty + "px";
+      }, 16);
+
+      // ============================================================
+      // STAR CANVAS
+      // ============================================================
+      const starCanvas = document.getElementById("star-canvas");
+      const sCtx = starCanvas.getContext("2d");
+      let stars = [];
+      function initStars() {
+        starCanvas.width = window.innerWidth;
+        starCanvas.height = window.innerHeight;
+        stars = [];
+        const count = window.innerWidth < 768 ? 300 : 700;
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * starCanvas.width,
+            y: Math.random() * starCanvas.height,
+            r: Math.random() * 1.5 + 0.3,
+            alpha: Math.random() * 0.7 + 0.1,
+            speed: Math.random() * 0.3 + 0.05,
+            twinkleSpeed: Math.random() * 0.02 + 0.005,
+            twinklePhase: Math.random() * Math.PI * 2,
+            layer: Math.floor(Math.random() * 3),
+          });
+        }
+      }
+      function drawStars(t) {
+        sCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+        const scrollY = window.scrollY;
+        stars.forEach((s) => {
+          const parallaxY = scrollY * [0.02, 0.05, 0.1][s.layer];
+          const tw = Math.sin(t * s.twinkleSpeed + s.twinklePhase) * 0.3 + 0.7;
+          sCtx.beginPath();
+          sCtx.arc(
+            s.x,
+            (s.y - (parallaxY % starCanvas.height) + starCanvas.height) %
+              starCanvas.height,
+            s.r,
+            0,
+            Math.PI * 2,
+          );
+          // hide stars in chaos section
+          const chaosRect = document
+            .getElementById("scene-chaos")
+            .getBoundingClientRect();
+          const inChaos =
+            chaosRect.top < window.innerHeight * 0.8 &&
+            chaosRect.bottom > window.innerHeight * 0.2;
+          sCtx.fillStyle = `rgba(200,220,255,${s.alpha * tw * (inChaos ? 0.1 : 1)})`;
+          sCtx.fill();
+        });
+      }
+      let animT = 0;
+      function starLoop() {
+        animT += 1;
+        drawStars(animT);
+        requestAnimationFrame(starLoop);
+      }
+      initStars();
+      starLoop();
+      window.addEventListener("resize", initStars);
+
+      // ============================================================
+      // FIRE / PARTICLE CANVAS (Scene 05)
+      // ============================================================
+      const fireCanvas = document.getElementById("fire-canvas");
+      const fCtx = fireCanvas.getContext("2d");
+      let fireParticles = [];
+      function initFireCanvas() {
+        fireCanvas.width = fireCanvas.offsetWidth;
+        fireCanvas.height = fireCanvas.offsetHeight;
+      }
+      function spawnFire() {
+        const w = fireCanvas.width;
+        const h = fireCanvas.height;
+        for (let i = 0; i < 3; i++) {
+          fireParticles.push({
+            x: w * 0.4 + Math.random() * w * 0.5,
+            y: h,
+            vx: (Math.random() - 0.5) * 2,
+            vy: -(Math.random() * 4 + 2),
+            life: 1,
+            decay: Math.random() * 0.015 + 0.008,
+            size: Math.random() * 8 + 3,
+          });
+        }
+        // lava sparks from bottom
+        if (Math.random() < 0.3) {
+          fireParticles.push({
+            x: Math.random() * w,
+            y: h * 0.85,
+            vx: (Math.random() - 0.5) * 3,
+            vy: -(Math.random() * 6 + 3),
+            life: 1,
+            decay: 0.025,
+            size: Math.random() * 4 + 1,
+          });
+        }
+      }
+      function drawFire() {
+        fCtx.clearRect(0, 0, fireCanvas.width, fireCanvas.height);
+        fireParticles = fireParticles.filter((p) => p.life > 0);
+        fireParticles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy *= 0.99;
+          p.vx *= 0.99;
+          p.life -= p.decay;
+          const r = Math.floor(255);
+          const g = Math.floor(p.life * 150);
+          const b = 0;
+          fCtx.beginPath();
+          fCtx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+          fCtx.fillStyle = `rgba(${r},${g},${b},${p.life * 0.6})`;
+          fCtx.fill();
+          // glow
+          const grad = fCtx.createRadialGradient(
+            p.x,
+            p.y,
+            0,
+            p.x,
+            p.y,
+            p.size * p.life * 3,
+          );
+          grad.addColorStop(
+            0,
+            `rgba(255,${Math.floor(g * 0.7)},0,${p.life * 0.15})`,
+          );
+          grad.addColorStop(1, "rgba(0,0,0,0)");
+          fCtx.beginPath();
+          fCtx.arc(p.x, p.y, p.size * p.life * 3, 0, Math.PI * 2);
+          fCtx.fillStyle = grad;
+          fCtx.fill();
+        });
+      }
+
+      // Chaos canvas (city lights effect)
+      const chaosCanvas = document.getElementById("chaos-canvas");
+      const cCtx = chaosCanvas.getContext("2d");
+      let chaosParticles = [];
+      function initChaosCanvas() {
+        chaosCanvas.width = chaosCanvas.offsetWidth;
+        chaosCanvas.height = chaosCanvas.offsetHeight;
+      }
+      function spawnChaos() {
+        if (Math.random() < 0.3) {
+          chaosParticles.push({
+            x: Math.random() * chaosCanvas.width,
+            y:
+              Math.random() * chaosCanvas.height * 0.7 +
+              chaosCanvas.height * 0.3,
+            vx: (Math.random() - 0.5) * 4,
+            vy: (Math.random() - 0.5) * 2,
+            life: 1,
+            decay: 0.02,
+            size: Math.random() * 2 + 0.5,
+            hue: Math.random() < 0.7 ? "200,30,0" : "255,80,0",
+          });
+        }
+      }
+      function drawChaos() {
+        cCtx.clearRect(0, 0, chaosCanvas.width, chaosCanvas.height);
+        chaosParticles = chaosParticles.filter((p) => p.life > 0);
+        chaosParticles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= p.decay;
+          cCtx.beginPath();
+          cCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          cCtx.fillStyle = `rgba(${p.hue},${p.life * 0.8})`;
+          cCtx.fill();
+        });
+      }
+
+      // Gold particles (scene 06)
+      function createGoldParticles() {
+        const container = document.getElementById("gold-particles");
+        for (let i = 0; i < 20; i++) {
+          const p = document.createElement("div");
+          const size = Math.random() * 4 + 1;
+          p.style.cssText = `
+      position:absolute;width:${size}px;height:${size}px;border-radius:50%;
+      background:rgba(200,169,110,0.6);
+      box-shadow:0 0 ${size * 3}px rgba(200,169,110,0.4);
+      right:${10 + Math.random() * 40}%;
+      top:${20 + Math.random() * 60}%;
+      pointer-events:none;
+      animation:goldDrift ${5 + Math.random() * 8}s ease-in-out infinite;
+      animation-delay:${Math.random() * 5}s;
+    `;
+          container.appendChild(p);
+        }
+      }
+      const goldStyle = document.createElement("style");
+      goldStyle.textContent = `@keyframes goldDrift{0%,100%{transform:translateY(0) translateX(0);opacity:0.4;}50%{transform:translateY(-30px) translateX(${Math.random() * 20 - 10}px);opacity:0.8;}}`;
+      document.head.appendChild(goldStyle);
+
+      // ============================================================
+      // SNOWFLAKES
+      // ============================================================
+      function createSnowflakes() {
+        const container = document.getElementById("snowflakes");
+        const flakes = ["❄", "❅", "❆", "·", "•"];
+        for (let i = 0; i < 60; i++) {
+          const f = document.createElement("div");
+          f.className = "snowflake";
+          f.style.setProperty("--sf", 5 + Math.random() * 10 + "s");
+          f.style.setProperty("--fs", 8 + Math.random() * 12 + "px");
+          f.style.setProperty("--drift", (Math.random() - 0.5) * 60 + "px");
+          f.style.left = Math.random() * 100 + "%";
+          f.style.animationDelay = Math.random() * -15 + "s";
+          f.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+          container.appendChild(f);
+        }
+      }
+      createSnowflakes();
+
+      // ============================================================
+      // MAIN ANIMATION LOOP
+      // ============================================================
+      const tandavaSection = document.getElementById("scene-tandava");
+      const chaosSection = document.getElementById("scene-chaos");
+      function mainLoop() {
+        const fireRect = tandavaSection.getBoundingClientRect();
+        if (fireRect.top < window.innerHeight && fireRect.bottom > 0) {
+          spawnFire();
+          drawFire();
+        }
+        const chaosRect = chaosSection.getBoundingClientRect();
+        if (chaosRect.top < window.innerHeight && chaosRect.bottom > 0) {
+          spawnChaos();
+          drawChaos();
+        }
+        requestAnimationFrame(mainLoop);
+      }
+      mainLoop();
+
+      // ============================================================
+      // SCROLL-BASED LOGIC
+      // ============================================================
+      const sections = [
+        document.getElementById("scene-void"),
+        document.getElementById("scene-creation"),
+        document.getElementById("scene-chaos"),
+        document.getElementById("scene-kailash"),
+        document.getElementById("scene-tandava"),
+        document.getElementById("scene-final"),
+      ];
+      const dots = document.querySelectorAll(".rail-dot");
+      const sceneNum = document.getElementById("scene-num");
+      const scrollFill = document.getElementById("scroll-fill");
+      const flashOverlay = document.getElementById("flash-overlay");
+
+      let currentScene = -1;
+      let lastScrollY = 0;
+      let flashTimeout;
+
+      function triggerFlash() {
+        clearTimeout(flashTimeout);
+        flashOverlay.style.opacity = "0.15";
+        flashTimeout = setTimeout(() => {
+          flashOverlay.style.opacity = "0";
+        }, 200);
+      }
+
+      function onScroll() {
+        const scrollY = window.scrollY;
+        const maxScroll = document.body.scrollHeight - window.innerHeight;
+        scrollFill.style.height = (scrollY / maxScroll) * 100 + "%";
+
+        // detect current scene
+        sections.forEach((s, i) => {
+          const r = s.getBoundingClientRect();
+          if (
+            r.top < window.innerHeight * 0.5 &&
+            r.bottom > window.innerHeight * 0.5
+          ) {
+            if (currentScene !== i) {
+              currentScene = i;
+              dots.forEach((d) => d.classList.remove("active"));
+              dots[i].classList.add("active");
+              sceneNum.textContent = String(i + 1).padStart(2, "0");
+              // color changes
+              scrollFill.style.background = [
+                "var(--celestial-cyan)",
+                "var(--celestial-cyan)",
+                "var(--chaos-red)",
+                "var(--kailash-ice)",
+                "var(--lava-orange)",
+                "var(--celestial-cyan)",
+              ][i];
+              // cursor color
+              cursor.querySelector("svg").style.filter = [
+                "drop-shadow(0 0 6px #00d4ff)",
+                "drop-shadow(0 0 6px #00d4ff)",
+                "drop-shadow(0 0 6px #cc2200)",
+                "drop-shadow(0 0 6px #4a9ebe)",
+                "drop-shadow(0 0 6px #ff4400)",
+                "drop-shadow(0 0 6px #00d4ff)",
+              ][i];
+              triggerFlash();
+            }
+          }
+        });
+
+        // parallax for galaxy planets
+        const creationRect = document
+          .getElementById("scene-creation")
+          .getBoundingClientRect();
+        if (creationRect.top < window.innerHeight) {
+          const prog = -creationRect.top / window.innerHeight;
+          document.querySelectorAll(".planet").forEach((p, i) => {
+            p.style.transform = `translateY(${prog * [30, 50, 40, 25][i] * -1}px)`;
+          });
+          document.querySelector(".galaxy-spiral").style.transform =
+            `rotate(${prog * 20}deg)`;
+        }
+
+        lastScrollY = scrollY;
+      }
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+
+      // Intersection observer for reveal animations
+      const revealEls = document.querySelectorAll(".reveal");
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) {
+              e.target.classList.add("visible");
+            }
+          });
+        },
+        { threshold: 0.15 },
+      );
+      revealEls.forEach((el) => observer.observe(el));
+
+      // Init canvases
+      window.addEventListener("load", () => {
+        initFireCanvas();
+        initChaosCanvas();
+        createGoldParticles();
+      });
+      window.addEventListener("resize", () => {
+        initFireCanvas();
+        initChaosCanvas();
+      });
+
+      // Rail dot click navigation
+      dots.forEach((d, i) => {
+        d.addEventListener("click", () => {
+          sections[i].scrollIntoView({ behavior: "smooth" });
+        });
+      });
+
+      // CTA button
+      document.querySelector(".cta-btn").addEventListener("click", () => {
+        sections[0].scrollIntoView({ behavior: "smooth" });
+      });
+
+      // Keyboard navigation
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "PageDown") {
+          const next = Math.min(currentScene + 1, sections.length - 1);
+          sections[next].scrollIntoView({ behavior: "smooth" });
+        }
+        if (e.key === "ArrowUp" || e.key === "PageUp") {
+          const prev = Math.max(currentScene - 1, 0);
+          sections[prev].scrollIntoView({ behavior: "smooth" });
+        }
+      });
+
+      // Resize fire canvas on resize
+      window.addEventListener("resize", () => {
+        if (fireCanvas) {
+          fireCanvas.width = fireCanvas.offsetWidth;
+          fireCanvas.height = fireCanvas.offsetHeight;
+        }
+        if (chaosCanvas) {
+          chaosCanvas.width = chaosCanvas.offsetWidth;
+          chaosCanvas.height = chaosCanvas.offsetHeight;
+        }
+      });
+
+      // Initial fire canvas size fix
+      setTimeout(() => {
+        if (fireCanvas) {
+          fireCanvas.width = fireCanvas.offsetWidth;
+          fireCanvas.height = fireCanvas.offsetHeight;
+        }
+        if (chaosCanvas) {
+          chaosCanvas.width = chaosCanvas.offsetWidth;
+          chaosCanvas.height = chaosCanvas.offsetHeight;
+        }
+      }, 100);
+
+      console.log(
+        "%c॥ OM NAMAH SHIVAYA ॥",
+        "color:#00d4ff;font-size:18px;font-family:serif;",
+      );
+    </script>
+  </body>
+</html>
